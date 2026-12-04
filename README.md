@@ -4,6 +4,12 @@
 batch of CVs; it reads each one, scores it against the role, and returns a
 ranked shortlist with reasoning.
 
+> **Credit:** ShortlistAI is a DevOps portfolio project built on
+> [ResuMate ATS](https://github.com/StanLeyM07/resumate-ats) by StanLeyM07
+> (Mualusi Mutele), used under the MIT License. The application code is the
+> original author's; the containerization, CI/CD, deployment and monitoring
+> work in this repository is mine.
+
 [![CI](https://github.com/StanLeyM07/resumate-ats/actions/workflows/ci.yml/badge.svg)](https://github.com/StanLeyM07/resumate-ats/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-async-009688?logo=fastapi&logoColor=white)
@@ -14,8 +20,7 @@ ranked shortlist with reasoning.
 > **Status: finished side project, not actively developed.** It runs from a
 > single `docker build`. There is no hosted demo, because scoring calls a paid
 > LLM API and an open endpoint would be somebody else's bill. The screenshots
-> below are the real UI. For a deployed app you can click, see
-> **[Sifa](https://sifa-beryl.vercel.app)**.
+> below are the real UI.
 
 ![Defining the role and queueing CVs](docs/01-define-role.png)
 

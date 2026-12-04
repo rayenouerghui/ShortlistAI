@@ -140,7 +140,7 @@ async def score_candidate(job: JobCreate, resume_text: str, ai_config: dict) -> 
         raw_response = await asyncio.to_thread(
             _sync_score_candidate, prompt, api_key, base_url, model_name
         )
-        logger.info(f"AI Raw Response: {raw_response[:100]}...")
+        logger.info(f"AI response received ({len(raw_response)} chars)")
 
         # Parse JSON (tolerating markdown fences) and validate against the schema
         data_dict = parse_model_json(raw_response)
@@ -148,9 +148,9 @@ async def score_candidate(job: JobCreate, resume_text: str, ai_config: dict) -> 
         return score_data
 
     except json.JSONDecodeError as e:
-        logger.error(f"Failed to parse JSON from AI: {e}\nRaw Text: {raw_response}")
+        logger.error(f"Failed to parse JSON from AI ({type(e).__name__}); response was {len(raw_response)} chars")
         raise ValueError("AI returned malformed JSON.")
     except Exception as e:
-        logger.error(f"AI API error during scoring: {str(e)}")
+        logger.error(f"AI API error during scoring: {type(e).__name__}")
         raise
 

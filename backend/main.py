@@ -156,6 +156,11 @@ async def score_candidates(
     processed_candidates.sort(key=lambda x: x["score_data"]["match_score"], reverse=True)
     return processed_candidates
 
+@app.get("/api/health", include_in_schema=False)
+async def health():
+    """Liveness probe for Docker, Nginx and the CD pipeline."""
+    return {"status": "ok"}
+
 # Serve the built frontend last so it doesn't intercept API routes.
 #
 # Mounted only if it exists. StaticFiles raises at construction time when the

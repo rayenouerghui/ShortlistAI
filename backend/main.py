@@ -147,7 +147,7 @@ async def score_candidates(
             await manager.send_progress(client_id, f"[{idx}/{len(files)}] Done: {score_data.candidate_name} scored {score_data.match_score}/100", "success")
             
         except Exception as e:
-            logger.error(f"Failed to process {filename}: {str(e)}")
+            logger.error(f"Failed to process a file: {type(e).__name__}")
             await manager.send_progress(client_id, f"[{idx}/{len(files)}] Error on {filename}: {str(e)}", "error")
 
     await manager.send_progress(client_id, "Batch processing complete!", "complete")

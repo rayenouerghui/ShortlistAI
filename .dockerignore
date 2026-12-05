@@ -16,3 +16,4 @@ requirements-dev.txt
 *.md
 nginx
 docker-compose.yml
+Jenkinsfile

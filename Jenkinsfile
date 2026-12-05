@@ -73,5 +73,19 @@ pipeline {
                 '''
             }
         }
+
+        stage('Push image') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'ghcr-creds',
+                                                  usernameVariable: 'GH_USER',
+                                                  passwordVariable: 'GH_TOKEN')]) {
+                    sh '''
+                        echo "$GH_TOKEN" | docker login ghcr.io -u "$GH_USER" --password-stdin
+                        docker push ${IMAGE}:${TAG}
+                        docker logout ghcr.io
+                    '''
+                }
+            }
+        }
     }
 }

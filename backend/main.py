@@ -20,7 +20,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 app = FastAPI(
-    title="AI ATS API (Stateless)",
+    title="ShortlistAI API",
     description="Stateless Backend for the AI Applicant Tracking System.",
     version="2.0.0",
 )
@@ -147,5 +147,5 @@ else:
 
 if __name__ == "__main__":
     import uvicorn
-    logger.info("Extraction Agent API starting up (Stateless)...")
+    logger.info("ShortlistAI API starting up (stateless)...")
     uvicorn.run("backend.main:app", host="0.0.0.0", port=8000, reload=True)

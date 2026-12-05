@@ -1,9 +1,3 @@
-"""Tests for text extraction.
-
-These use in-memory bytes only. No fixture files on disk, so the suite runs
-in CI with nothing checked out but the source.
-"""
-
 import io
 import pytest
 from docx import Document
@@ -25,8 +19,6 @@ def test_extension_is_case_insensitive():
 
 
 def test_invalid_utf8_does_not_crash():
-    """errors='replace' is deliberate: a CV with one bad byte should still be
-    scored rather than failing the whole batch."""
     out = extract_text_from_file(b"caf\xff", "resume.txt")
     assert out.startswith("caf")
 
@@ -39,7 +31,7 @@ def test_unsupported_extension_raises():
 def test_docx_paragraphs_extracted():
     doc = Document()
     doc.add_paragraph("Ivy Chen")
-    doc.add_paragraph("")           # blank paragraphs are skipped
+    doc.add_paragraph("")
     doc.add_paragraph("FastAPI, Python")
     buf = io.BytesIO()
     doc.save(buf)
@@ -47,12 +39,10 @@ def test_docx_paragraphs_extracted():
     out = extract_text_from_file(buf.getvalue(), "cv.docx")
     assert "Ivy Chen" in out
     assert "FastAPI, Python" in out
-    assert "\n\n" not in out        # no gap left by the blank paragraph
+    assert "\n\n" not in out
 
 
 def test_docx_tables_extracted():
-    """Table cells are joined with ' | '. Plenty of CVs put the skills matrix
-    in a table, and dropping it silently loses the most scoreable content."""
     doc = Document()
     table = doc.add_table(rows=1, cols=2)
     table.rows[0].cells[0].text = "Python"

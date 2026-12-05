@@ -1,15 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
 
-/*
-  LEARNING MODULE: Drag-and-Drop API
-  The HTML5 Drag & Drop API uses four key events:
-  - onDragOver: fires continuously while an item is dragged over the target. Must call
-    e.preventDefault() to allow the drop.
-  - onDragEnter: fires when a dragged item enters the target boundary.
-  - onDragLeave: fires when a dragged item leaves the target boundary.
-  - onDrop: fires when the item is released over the target.
-*/
-
 export default function FileUpload({ selectedFiles, onFilesSelected, onRemoveFile, onProcess, isProcessing, disabled }) {
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef(null);
@@ -40,7 +30,6 @@ export default function FileUpload({ selectedFiles, onFilesSelected, onRemoveFil
   const handleFileInput = (e) => {
     const files = Array.from(e.target.files);
     onFilesSelected(files);
-    // Reset input so the same file can be selected again
     e.target.value = '';
   };
 

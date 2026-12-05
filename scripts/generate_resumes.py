@@ -4,7 +4,6 @@ from docx import Document
 
 os.makedirs('test_data/resumes', exist_ok=True)
 
-# Helper for realistic template
 def build_resume(name, email, profile, education, skills, experience, projects, certs):
     return f"""{name}
 {email} | LinkedIn: linkedin.com/in/{name.split()[0].lower()} | GitHub: github.com/{name.split()[0].lower()}
@@ -154,9 +153,8 @@ resumes_data = [
 for r in resumes_data:
     filepath = os.path.join('test_data/resumes', r['name'])
     
-    # We must replace unicode dash characters for FPDF which only supports latin-1 natively easily
     safe_content = r['content'].replace('–', '-')
-
+    
     if r['name'].endswith('.pdf'):
         pdf = FPDF()
         pdf.add_page()
@@ -165,10 +163,10 @@ for r in resumes_data:
         pdf.output(filepath)
     elif r['name'].endswith('.docx'):
         doc = Document()
-        doc.add_paragraph(r['content'])
+        doc.add_paragraph(safe_content)
         doc.save(filepath)
     else:
         with open(filepath, 'w', encoding='utf-8') as f:
-            f.write(r['content'])
+            f.write(safe_content)
 
 print("Generated 10 REALISTIC test resumes based on the main.pdf format!")

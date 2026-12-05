@@ -1,50 +1,44 @@
 # =============================================================================
-# LEARNING MODULE: Docker Multi-Stage Builds
-# =============================================================================
-# Multi-stage builds are used to optimize Docker images by separating the 
-# build environment from the runtime environment.
-# 
-# Stage 1 (Builder): We use a Node.js image to install dependencies and build 
-# the React frontend. The resulting static files are saved in the `dist/` folder.
-# 
-# Stage 2 (Runtime): We use a lightweight Python image to run our FastAPI backend.
-# We copy ONLY the built `dist/` folder from Stage 1, completely discarding 
-# Node.js and the frontend source code. This makes the final image much smaller 
-# and more secure!
+# ShortlistAI - multi-stage image
+#   Stage 1 builds the React frontend (Node), Stage 2 runs the API (Python).
+#   Only the built static files cross over, so Node never reaches production.
 # =============================================================================
 
-# -----------------------------------------------------------------------------
-# Stage 1: Build the React Frontend
-# -----------------------------------------------------------------------------
-FROM node:20-alpine AS frontend-builder
+# ---- Stage 1: build the frontend --------------------------------------------
+FROM node:22-alpine AS frontend-builder
 WORKDIR /app/frontend
 
-# Copy package.json and install dependencies
-COPY frontend/package*.json ./
-RUN npm install
+# Copy the manifests first so this layer is cached until dependencies change.
+COPY frontend/package.json frontend/package-lock.json ./
+# npm ci installs exactly what the lockfile says and fails if it is out of sync.
+RUN npm ci
 
-# Copy frontend source code and build it
 COPY frontend/ ./
 RUN npm run build
 
-# -----------------------------------------------------------------------------
-# Stage 2: Build the Python Backend & Serve
-# -----------------------------------------------------------------------------
-FROM python:3.11-slim
+# ---- Stage 2: runtime --------------------------------------------------------
+FROM python:3.11-slim-bookworm
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
 WORKDIR /app
 
-# Install backend dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy the backend API code
 COPY backend/ ./backend/
-
-# Copy the built React files from Stage 1 into the location the API expects them
 COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
 
-# Expose the port the app runs on
+# Run as an unprivileged user. Files stay root-owned and read-only to it.
+RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin appuser
+USER 10001
+
 EXPOSE 8000
 
-# Command to run the FastAPI server
-CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Docker marks the container unhealthy if this fails; Compose and Jenkins use it.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"
+
+# One worker on purpose: WebSocket connections live in this process's memory.
+CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

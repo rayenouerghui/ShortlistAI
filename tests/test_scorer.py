@@ -1,11 +1,3 @@
-"""Tests for the model-response parser.
-
-The parser is the component most likely to fail in production: the system
-prompt tells the model to return bare JSON, and models comply most of the
-time rather than all of the time. Each case below is a response shape that
-was either observed or is cheap to defend against.
-"""
-
 import json
 import pytest
 
@@ -32,7 +24,6 @@ def test_json_fence():
 
 
 def test_uppercase_fence():
-    """The original implementation only matched a lowercase ```json."""
     assert parse_model_json(f"```JSON\n{BODY}\n```") == VALID
 
 
@@ -41,8 +32,6 @@ def test_bare_fence():
 
 
 def test_prose_around_fence():
-    """The original stripped fences only at the very start and end, so any
-    leading sentence left the fence embedded and json.loads failed."""
     noisy = f"Sure, here is the analysis:\n\n```json\n{BODY}\n```\n\nLet me know."
     assert parse_model_json(noisy) == VALID
 
@@ -52,7 +41,6 @@ def test_prose_without_fence():
 
 
 def test_unterminated_fence():
-    """Truncated output: an opening fence with no closing one."""
     assert parse_model_json(f"```json\n{BODY}") == VALID
 
 
@@ -61,8 +49,6 @@ def test_whitespace_tolerated():
 
 
 def test_none_raises_value_error():
-    """`choices[0].message.content` is Optional; the old code called .strip()
-    on it and raised an opaque AttributeError."""
     with pytest.raises(ValueError):
         parse_model_json(None)
 

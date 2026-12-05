@@ -13,7 +13,6 @@ from .schemas import JobCreate, CandidateScore
 from .file_parser import extract_text_from_file
 from .scorer import score_candidate
 
-# Setup Logging
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -34,9 +33,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ---------------------------------------------------------------------------
-# WEBSOCKET MANAGER FOR REAL-TIME PROGRESS
-# ---------------------------------------------------------------------------
 class ConnectionManager:
     def __init__(self):
         self.active_connections: Dict[str, WebSocket] = {}
@@ -50,7 +46,6 @@ class ConnectionManager:
             del self.active_connections[client_id]
 
     async def send_progress(self, client_id: str, message: str, status: str = "info"):
-        """Sends a JSON update to a specific client."""
         if client_id in self.active_connections:
             try:
                 await self.active_connections[client_id].send_json({"status": status, "message": message})
@@ -64,14 +59,9 @@ async def websocket_endpoint(websocket: WebSocket, client_id: str):
     await manager.connect(client_id, websocket)
     try:
         while True:
-            # Keep connection open
             data = await websocket.receive_text()
     except WebSocketDisconnect:
         manager.disconnect(client_id)
-
-# ---------------------------------------------------------------------------
-# HTTP ENDPOINTS
-# ---------------------------------------------------------------------------
 
 @app.post("/api/score_candidates")
 async def score_candidates(
@@ -88,13 +78,8 @@ async def score_candidates(
     x_ai_model_name: str | None = Header(None),
     x_ai_api_key: str | None = Header(None)
 ):
-    """
-    Stateless endpoint for scoring resumes against a provided job description.
-    Processes each resume using AI and returns the evaluated JSON objects directly.
-    Streams progress via WebSockets specific to the client_id.
-    """
     MAX_FILES = 500
-    MAX_FILE_SIZE = 10 * 1024 * 1024  # 10MB
+    MAX_FILE_SIZE = 10 * 1024 * 1024
     if len(files) > MAX_FILES:
         raise HTTPException(status_code=400, detail=f"Maximum {MAX_FILES} files allowed per batch.")
 
@@ -107,7 +92,6 @@ async def score_candidates(
     )
 
     await manager.send_progress(client_id, f"Received {len(files)} resumes for batch processing...", "info")
-    
     processed_candidates = []
 
     for idx, file in enumerate(files, 1):
@@ -115,7 +99,6 @@ async def score_candidates(
         await manager.send_progress(client_id, f"[{idx}/{len(files)}] Parsing file: {filename}", "processing")
         
         try:
-            # 1. Read & Extract Text
             file_bytes = await file.read()
             if len(file_bytes) > MAX_FILE_SIZE:
                 await manager.send_progress(client_id, f"[{idx}/{len(files)}] Skipped {filename}: exceeds 10MB size limit.", "error")
@@ -126,8 +109,6 @@ async def score_candidates(
                 raise ValueError("Extracted text is empty. Might be an image/scanned PDF.")
 
             await manager.send_progress(client_id, f"[{idx}/{len(files)}] AI Analyzing: {filename}", "processing")
-            
-            # 2. Score with AI
             ai_config = {
                 "provider_type": x_ai_provider_type,
                 "provider_name": x_ai_provider_name,
@@ -136,38 +117,24 @@ async def score_candidates(
                 "api_key": x_ai_api_key
             }
             score_data = await score_candidate(job_create_model, raw_text, ai_config)
-            
-            # 3. Append to memory response
             processed_candidates.append({
-                "id": str(idx), # Dummy ID for React frontend mapping
+                "id": str(idx),
                 "filename": filename,
                 "score_data": score_data.model_dump()
             })
-            
             await manager.send_progress(client_id, f"[{idx}/{len(files)}] Done: {score_data.candidate_name} scored {score_data.match_score}/100", "success")
-            
         except Exception as e:
             logger.error(f"Failed to process a file: {type(e).__name__}")
             await manager.send_progress(client_id, f"[{idx}/{len(files)}] Error on {filename}: {str(e)}", "error")
 
     await manager.send_progress(client_id, "Batch processing complete!", "complete")
-    
-    # Sort locally before returning
     processed_candidates.sort(key=lambda x: x["score_data"]["match_score"], reverse=True)
     return processed_candidates
 
 @app.get("/api/health", include_in_schema=False)
 async def health():
-    """Liveness probe for Docker, Nginx and the CD pipeline."""
     return {"status": "ok"}
 
-# Serve the built frontend last so it doesn't intercept API routes.
-#
-# Mounted only if it exists. StaticFiles raises at construction time when the
-# directory is missing, which made importing the app impossible without first
-# running a frontend build - so the API could not be tested, or run on its own,
-# without Node. In the Docker image the build is always present; in a fresh
-# checkout or a CI runner it is not, and the API is still perfectly usable.
 _frontend_dist = Path(__file__).parent.parent / "frontend" / "dist"
 if _frontend_dist.is_dir():
     app.mount("/", StaticFiles(directory=_frontend_dist, html=True), name="frontend")

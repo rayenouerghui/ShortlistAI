@@ -1,12 +1,5 @@
 import { useState } from 'react';
 
-/*
-  LEARNING MODULE: Controlled Forms in React
-  React "controlled components" means the form data is managed by React state.
-  Here we use the `name` attribute + `FormData` API to collect values on submit,
-  which is a simpler pattern for forms that don't need real-time field validation.
-*/
-
 export default function JobForm({ onJobCreated }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -23,8 +16,6 @@ export default function JobForm({ onJobCreated }) {
       additional_context: formData.get('context')
     };
 
-    // Stateless architecture: we immediately pass the job up to App.jsx to be stored in localStorage
-    // No backend database call is made here!
     onJobCreated(payload);
     setIsSubmitting(false);
   };

@@ -44,7 +44,6 @@ export default function AISettingsModal({ isOpen, onClose, onSave }) {
       if (savedSettings) {
         try {
           const data = JSON.parse(savedSettings);
-          // Find provider id by matching base URL
           const matchedProvider = Object.entries(PROVIDERS).find(([_, p]) => p.baseUrl === data.base_url);
           const pId = matchedProvider ? matchedProvider[0] : 'nvidia';
           setProviderId(pId);
@@ -76,7 +75,7 @@ export default function AISettingsModal({ isOpen, onClose, onSave }) {
     setModelName(PROVIDERS[newProvider].models[0]);
     setCustomModel('');
     if (newProvider === 'custom') {
-      setCustomBaseUrl('https://api.groq.com/openai/v1'); // Default example
+      setCustomBaseUrl('https://api.groq.com/openai/v1');
     }
   };
 
@@ -98,7 +97,7 @@ export default function AISettingsModal({ isOpen, onClose, onSave }) {
     try {
       localStorage.setItem('ai_settings', JSON.stringify(payload));
       setHasApiKey(!!apiKey);
-      onSave(); // Trigger callback to close modal
+      onSave();
     } catch (err) {
       setError("Failed to save settings to browser.");
     } finally {

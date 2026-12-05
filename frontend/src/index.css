@@ -21,7 +21,6 @@ body {
   color: #f8fafc;
   font-family: 'Inter', -apple-system, sans-serif;
   min-height: 100vh;
-  /* Add a subtle radial gradient for the futuristic glowing orb effect */
   background-image: radial-gradient(circle at top right, rgba(6, 182, 212, 0.1), transparent 40%),
                     radial-gradient(circle at bottom left, rgba(59, 130, 246, 0.1), transparent 40%);
 }
@@ -40,7 +39,6 @@ body {
   box-shadow: 0 0 15px var(--color-border-glow);
 }
 
-/* Custom Webkit Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }

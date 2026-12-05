@@ -10,8 +10,6 @@ import CandidateCard from './components/CandidateCard';
 import Toast from './components/Toast';
 import AISettingsModal from './components/AISettingsModal';
 
-// In production (when served by FastAPI), we use relative paths for API and dynamic host for WebSockets.
-// In development, we fallback to localhost:8000
 const isProd = import.meta.env.PROD;
 const API_URL = import.meta.env.VITE_API_URL || (isProd ? '' : 'http://localhost:8000');
 
@@ -23,19 +21,14 @@ function App() {
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [toast, setToast] = useState({ show: false, message: '', isError: false });
   
-  // Settings State
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isConfigured, setIsConfigured] = useState(true);
 
-  // Client ID for isolated WebSockets
   const clientIdRef = useRef(crypto.randomUUID ? crypto.randomUUID() : Date.now().toString());
 
   const wsRef = useRef(null);
   const toastTimerRef = useRef(null);
 
-  // ---------------------------------------------------------------------------
-  // Init from Local Storage
-  // ---------------------------------------------------------------------------
   useEffect(() => {
     const savedJob = localStorage.getItem('activeJob');
     const savedCandidates = localStorage.getItem('candidates');
@@ -43,9 +36,6 @@ function App() {
     if (savedCandidates) setCandidates(JSON.parse(savedCandidates));
   }, []);
 
-  // ---------------------------------------------------------------------------
-  // Toast Helper
-  // ---------------------------------------------------------------------------
   const showToast = useCallback((message, isError = false) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast({ show: true, message, isError });
@@ -54,9 +44,6 @@ function App() {
     }, 3000);
   }, []);
 
-  // ---------------------------------------------------------------------------
-  // WebSocket Setup with Cleanup
-  // ---------------------------------------------------------------------------
   const setupWebSocket = useCallback(() => {
     if (wsRef.current) wsRef.current.close();
 
@@ -80,9 +67,6 @@ function App() {
     ws.onclose = () => console.log('WebSocket connection closed');
   }, []);
 
-  // ---------------------------------------------------------------------------
-  // Event Handlers
-  // ---------------------------------------------------------------------------
   const handleJobCreated = useCallback((job) => {
     setActiveJob(job);
     localStorage.setItem('activeJob', JSON.stringify(job));
@@ -115,16 +99,14 @@ function App() {
     if (!activeJob || selectedFiles.length === 0) return;
     setIsProcessing(true);
     setTerminalLogs([]);
-    setupWebSocket(); // Ensure WS is open before starting
+    setupWebSocket(); 
     
-    // We append the existing candidates so we can add to them if we process more
     const currentCandidates = [...candidates];
     setCandidates([]);
 
     const formData = new FormData();
     selectedFiles.forEach(f => formData.append('files', f));
     
-    // Append Job details directly to the form
     formData.append('client_id', clientIdRef.current);
     formData.append('job_title', activeJob.title);
     formData.append('job_skills', activeJob.required_skills);
@@ -161,14 +143,13 @@ function App() {
 
       const newCandidates = await res.json();
       
-      // Merge with old candidates and resort
       const allCandidates = [...currentCandidates, ...newCandidates].sort((a, b) => b.score_data.match_score - a.score_data.match_score);
       setCandidates(allCandidates);
       localStorage.setItem('candidates', JSON.stringify(allCandidates));
 
     } catch (error) {
       setTerminalLogs(prev => [...prev, { msg: `Error: ${error.message}`, status: "error" }]);
-      setCandidates(currentCandidates); // Restore old candidates on failure
+      setCandidates(currentCandidates); 
     } finally {
       setSelectedFiles([]);
       setIsProcessing(false);
@@ -209,9 +190,6 @@ function App() {
     showToast("AI Configuration Saved!");
   };
 
-  // ---------------------------------------------------------------------------
-  // Render
-  // ---------------------------------------------------------------------------
   return (
     <div className="h-screen flex flex-col text-slate-100 p-4 lg:p-8 overflow-hidden">
       <AISettingsModal 

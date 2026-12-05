@@ -1,23 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import List, Optional
 
-"""
-=============================================================================
-LEARNING MODULE: Pydantic Data Validation
-=============================================================================
-Pydantic is a library used heavily in FastAPI for data parsing and validation.
-We define classes (schemas) that inherit from `BaseModel`.
-
-Why use Pydantic?
-1. Type Hinting: It uses Python type hints (`int`, `str`, `List`) to guarantee 
-   that incoming/outgoing data is the correct type.
-2. Structured LLM Output: We pass these exact schemas to the NVIDIA NIM/OpenAI 
-   SDK. The LLM uses the `Field(description="...")` metadata to understand 
-   exactly how to format its JSON response, ensuring we never get broken JSON.
-=============================================================================
-"""
-
-# --- JOB DESCRIPTION SCHEMAS (Input from Recruiter) ---
 
 class JobCreate(BaseModel):
     title: str = Field(..., description="The job title, e.g., 'Senior Backend Engineer'")
@@ -26,7 +9,6 @@ class JobCreate(BaseModel):
     education: str = Field(..., description="Degree or education requirements")
     additional_context: Optional[str] = Field(None, description="Any other details, like 'Looking for leadership potential'")
 
-# --- AI SCORING SCHEMAS (Output from Gemini) ---
 
 class CandidateScore(BaseModel):
     candidate_name: str = Field(..., description="The name of the candidate extracted from the resume")

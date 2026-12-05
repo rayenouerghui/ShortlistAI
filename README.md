@@ -1,4 +1,4 @@
-# ResuMate ATS
+# ShortlistAI
 
 **An AI-powered applicant tracking system.** Give it a job description and a
 batch of CVs; it reads each one, scores it against the role, and returns a
@@ -10,7 +10,7 @@ ranked shortlist with reasoning.
 > original author's; the containerization, CI/CD, deployment and monitoring
 > work in this repository is mine.
 
-[![CI](https://github.com/StanLeyM07/resumate-ats/actions/workflows/ci.yml/badge.svg)](https://github.com/StanLeyM07/resumate-ats/actions/workflows/ci.yml)
+[![CI](https://github.com/rayenouerghui/ShortlistAI/actions/workflows/ci.yml/badge.svg)](https://github.com/rayenouerghui/ShortlistAI/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-async-009688?logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/React-Vite-149ECA?logo=react&logoColor=white)
@@ -116,8 +116,8 @@ find:
 ### Docker (recommended)
 
 ```bash
-docker build -t resumate-app .
-docker run -p 8000:8000 resumate-app
+docker build -t shortlistai .
+docker run -p 8000:8000 shortlistai
 ```
 
 Open <http://localhost:8000>. No Node or Python needed on the host.
@@ -128,7 +128,7 @@ rather supply a server-side fallback key, set `NVIDIA_API_KEY` in the
 environment and it is used whenever the UI has no key:
 
 ```bash
-docker run -e NVIDIA_API_KEY=your-key -p 8000:8000 resumate-app
+docker run -e NVIDIA_API_KEY=your-key -p 8000:8000 shortlistai
 ```
 
 ### Local development

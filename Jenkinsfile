@@ -11,10 +11,19 @@ pipeline {
         pollSCM('H/2 * * * *')
     }
 
+    environment {
+        IMAGE = 'ghcr.io/rayenouerghui/shortlistai'
+        TRIVY = 'aquasec/trivy:0.69.3'
+    }
+
     stages {
         stage('Checkout info') {
             steps {
+                script {
+                    env.TAG = sh(returnStdout: true, script: 'git rev-parse --short=7 HEAD').trim()
+                }
                 sh 'git log -1 --oneline'
+                echo "Image tag for this build: ${env.TAG}"
             }
         }
 
@@ -32,6 +41,36 @@ pipeline {
         stage('Validate Compose') {
             steps {
                 sh 'TAG=ci docker compose config --quiet'
+            }
+        }
+
+        stage('Build image') {
+            steps {
+                sh 'docker build -t ${IMAGE}:${TAG} .'
+            }
+        }
+
+        stage('Trivy report') {
+            steps {
+                sh '''
+                    docker run --rm \
+                      -v /var/run/docker.sock:/var/run/docker.sock \
+                      -v trivy-cache:/root/.cache/ \
+                      ${TRIVY} image --severity HIGH,CRITICAL --ignore-unfixed \
+                      --no-progress --exit-code 0 ${IMAGE}:${TAG}
+                '''
+            }
+        }
+
+        stage('Trivy gate') {
+            steps {
+                sh '''
+                    docker run --rm \
+                      -v /var/run/docker.sock:/var/run/docker.sock \
+                      -v trivy-cache:/root/.cache/ \
+                      ${TRIVY} image --severity CRITICAL --ignore-unfixed \
+                      --no-progress --exit-code 1 ${IMAGE}:${TAG}
+                '''
             }
         }
     }

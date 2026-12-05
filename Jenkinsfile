@@ -14,6 +14,7 @@ pipeline {
     environment {
         IMAGE = 'ghcr.io/rayenouerghui/shortlistai'
         TRIVY = 'aquasec/trivy:0.69.3'
+        APP_HOST = '172.31.39.58'
     }
 
     stages {
@@ -83,6 +84,23 @@ pipeline {
                         echo "$GH_TOKEN" | docker login ghcr.io -u "$GH_USER" --password-stdin
                         docker push ${IMAGE}:${TAG}
                         docker logout ghcr.io
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                withCredentials([sshUserPrivateKey(credentialsId: 'app-deploy-key',
+                                                   keyFileVariable: 'KEY',
+                                                   usernameVariable: 'DEPLOY_USER')]) {
+                    sh '''
+                        OPTS="-i $KEY -o StrictHostKeyChecking=accept-new -o BatchMode=yes"
+                        REMOTE="${DEPLOY_USER}@${APP_HOST}"
+                        scp $OPTS docker-compose.yml $REMOTE:/opt/shortlistai/docker-compose.yml
+                        scp $OPTS nginx/nginx.conf $REMOTE:/opt/shortlistai/nginx/nginx.conf
+                        scp $OPTS scripts/deploy.sh $REMOTE:/opt/shortlistai/deploy.sh
+                        ssh $OPTS $REMOTE "chmod +x /opt/shortlistai/deploy.sh && /opt/shortlistai/deploy.sh ${TAG}"
                     '''
                 }
             }

@@ -14,3 +14,5 @@ scripts
 test_data
 requirements-dev.txt
 *.md
+nginx
+docker-compose.yml

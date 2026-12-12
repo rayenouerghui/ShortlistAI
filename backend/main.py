@@ -133,8 +133,7 @@ async def score_candidates(
 
 @app.get("/api/health", include_in_schema=False)
 async def health():
-    from fastapi.responses import JSONResponse
-    return JSONResponse({"status": "down"}, status_code=503)
+    return {"status": "ok"}
 
 _frontend_dist = Path(__file__).parent.parent / "frontend" / "dist"
 if _frontend_dist.is_dir():

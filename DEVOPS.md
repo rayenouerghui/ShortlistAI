@@ -105,12 +105,12 @@ sequenceDiagram
 
 ### Rollback test (verified)
 
-To prove the mechanism works, the health endpoint was deliberately broken (commit `4e13e60`) and pushed through the pipeline:
+To prove the mechanism works, the health endpoint was deliberately broken (commit `a12dce7`) and pushed through the pipeline:
 
 - the health check returned `503`;
-- the log showed `DEPLOY FAILED`, then `ROLLING BACK to 740ca8b`, then `ROLLBACK OK`;
+- the log showed `DEPLOY FAILED`, then `ROLLING BACK to c9f3a82`, then `ROLLBACK OK`;
 - the build finished red, as designed (build #6);
-- the change was reverted in `9a6d28e`, and the revert built and deployed green (build #7).
+- the change was reverted in `52c369b`, and the revert built and deployed green (build #7).
 
 ## Security decisions
 
@@ -170,7 +170,7 @@ This is a record of what was configured, in order. It is not a scripted installe
 8. **Registry.** Make the GHCR package public. Create a classic personal access token with the `write:packages` scope and a 7-day expiry.
 9. **Jenkins credentials.** Add `ghcr-creds` (username and token) and `app-deploy-key` (SSH username with private key, user `deploy`).
 10. **Jenkins job.** Create a Pipeline job named `shortlistai` from SCM, repository `https://github.com/rayenouerghui/ShortlistAI.git`, branch `*/devops/containerize`, with Poll SCM set to `H/2`.
-11. **First run.** Push a commit and watch the stages; the first fully green run deployed commit `740ca8b`.
+11. **First run.** Push a commit and watch the stages; the first fully green run deployed commit `c9f3a82`.
 
 ## Operating notes
 
@@ -185,7 +185,7 @@ Learner Lab sessions end by stopping the instances. Disks are kept, but after ev
 | Screenshot | What it shows |
 |---|---|
 | [`docs/screenshots/jenkins-pipeline-overview.png`](docs/screenshots/jenkins-pipeline-overview.png) | Pipeline Overview of a successful run, all stages green |
-| [`docs/screenshots/rollback-log.png`](docs/screenshots/rollback-log.png) | Failed health check, rollback to `740ca8b`, build red as designed |
+| [`docs/screenshots/rollback-log.png`](docs/screenshots/rollback-log.png) | Failed health check, rollback to `c9f3a82`, build red as designed |
 | [`docs/screenshots/aws-sg-jenkins.png`](docs/screenshots/aws-sg-jenkins.png) | `jenkins-sg` as created: SSH and 8080 from a single address |
 | [`docs/screenshots/aws-sg-app.png`](docs/screenshots/aws-sg-app.png) | `app-sg` inbound rules |
 | [`docs/screenshots/app-running.png`](docs/screenshots/app-running.png) | The application served through Nginx |

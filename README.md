@@ -1,5 +1,19 @@
 # ShortlistAI: Containerised CI/CD on AWS
 
+<p align="center">
+  <img src="https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/amazonwebservices/amazonwebservices-plain.svg" alt="AWS" title="AWS" width="56" height="56">
+&nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/jenkins/jenkins-original.svg" alt="Jenkins" title="Jenkins" width="56" height="56">
+&nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/docker/docker-original.svg" alt="Docker" title="Docker" width="56" height="56">
+&nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/nginx/nginx-original.svg" alt="Nginx" title="Nginx" width="56" height="56">
+&nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/fastapi/fastapi-original.svg" alt="FastAPI" title="FastAPI" width="56" height="56">
+&nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/react/react-original.svg" alt="React" title="React" width="56" height="56">
+</p>
+
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
 ShortlistAI is an AI-assisted resume screening web application (FastAPI backend, React/Vite frontend). This repository is a **DevOps portfolio project**: the focus is not the application features but the delivery system around them: containerisation, an automated Jenkins CI/CD pipeline, vulnerability scanning, health-checked deployment and automatic rollback on AWS.
@@ -14,7 +28,7 @@ ShortlistAI is an AI-assisted resume screening web application (FastAPI backend,
 | Capability | Status |
 |---|---|
 | Hardened Docker image, Compose stack (app + Nginx reverse proxy) | Built and verified |
-| Jenkins pipeline: test, build, scan, push, deploy | Built and verified (full green run, commit `740ca8b`) |
+| Jenkins pipeline: test, build, scan, push, deploy | Built and verified (full green run, commit `c9f3a82`) |
 | Health-checked deploy with automatic rollback | Built and verified (failure injected deliberately) |
 | Trivy vulnerability gate (fails on fixable CRITICAL findings) | Built; only the passing path has been observed |
 | HTTPS (Let's Encrypt) | Planned |
@@ -62,6 +76,8 @@ A GitHub Actions workflow (`ci.yml`) runs on `main` and `devops/**` as a seconda
 
 ## Deployment and automatic rollback
 
+> Commit hashes here are from after a history cleanup. The GHCR image tags and the screenshots keep the earlier ones: `740ca8b` is now `c9f3a82`, `9a6d28e` is now `52c369b`.
+
 [`scripts/deploy.sh`](scripts/deploy.sh) runs on the app server and treats a deploy as successful only when the application is healthy:
 
 1. Records the currently running image tag in `/opt/shortlistai/.current_tag`.
@@ -71,10 +87,10 @@ A GitHub Actions workflow (`ci.yml`) runs on `main` and `devops/**` as a seconda
 
 ### Rollback test
 
-To prove the rollback works, I deliberately broke the health endpoint (commit `4e13e60`) and pushed it through the pipeline. The health check returned `503`, the deploy was declared failed, the previous version `740ca8b` was restored and the build finished red by design. The change was then reverted in `9a6d28e`, and that revert built and deployed green (build #7).
+To prove the rollback works, I deliberately broke the health endpoint (commit `a12dce7`) and pushed it through the pipeline. The health check returned `503`, the deploy was declared failed, the previous version `c9f3a82` was restored and the build finished red by design. The change was then reverted in `52c369b`, and that revert built and deployed green (build #7).
 
-![Jenkins console showing the failed health check, the rollback to 740ca8b and the red build](docs/screenshots/rollback-log.png)
-*Jenkins console output: repeated 503 responses, `ROLLING BACK to 740ca8b`, `ROLLBACK OK`, build marked FAILURE as designed.*
+![Jenkins console showing the failed health check, the rollback to c9f3a82 and the red build](docs/screenshots/rollback-log.png)
+*Jenkins console output: repeated 503 responses, `ROLLING BACK to c9f3a82`, `ROLLBACK OK`, build marked FAILURE as designed.*
 
 ## Security decisions
 
